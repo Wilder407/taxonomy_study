@@ -1,0 +1,121 @@
+id,group,mismatch_type,embed_term,lookup_name,name_word,folk_category_guess,actually,notes
+1,A,name,jellyfish,moon jellyfish,fish,sea creature,cnidarian,group term; lookup is representative species
+2,A,name,starfish,common starfish,fish,sea creature,echinoderm,group term; lookup is representative species
+3,A,name,cuttlefish,common cuttlefish,fish,sea creature,cephalopod (mollusk),
+4,A,name,crayfish,signal crayfish,fish,shellfish,crustacean,
+5,A,name,silverfish,silverfish,fish,bug,insect (Zygentoma),
+6,A,name,seahorse,lined seahorse,horse,fish,fish,
+7,A,name,sea lion,California sea lion,lion,mammal,pinniped (not a cat),
+8,A,name,sea cucumber,Japanese sea cucumber,cucumber,sea creature,echinoderm,name word is a plant
+9,A,name,koala bear,koala,bear,mammal,marsupial,
+10,A,name,guinea pig,guinea pig,pig,mammal,rodent,
+11,A,name,prairie dog,black-tailed prairie dog,dog,mammal,rodent,
+12,A,name,firefly,common eastern firefly,fly,bug,beetle (Coleoptera),check lookup
+13,A,name,ladybug,seven-spot ladybird,bug,bug,beetle (Coleoptera),true bugs are Hemiptera; UK name adds 'bird'
+14,A,name,dragonfly,common green darner,fly,bug,Odonata (not a true fly),
+15,A,name,butterfly,monarch butterfly,fly,bug,Lepidoptera (not a true fly),group term
+16,A,name,whitefly,greenhouse whitefly,fly,bug,true bug (Hemiptera),check lookup
+17,A,name,electric eel,electric eel,eel,fish,knifefish (not a true eel),
+18,A,name,horned toad,Texas horned lizard,toad,reptile,lizard,
+19,A,name,slow worm,slow worm,worm,reptile,legless lizard,
+20,A,name,horseshoe crab,Atlantic horseshoe crab,crab,shellfish,chelicerate (closer to spiders),
+21,A,name,pill bug,common pill woodlouse,bug,bug,crustacean (woodlouse),check lookup
+22,A,name,velvet ant,eastern velvet ant,ant,bug,wasp,
+23,A,name,flying lemur,Sunda colugo,lemur,mammal,colugo (not a primate),
+24,A,name,mudpuppy,common mudpuppy,puppy (dog),amphibian,salamander,
+25,A,name,bearcat,binturong,bear / cat,mammal,viverrid (civet family),
+26,A,name,flying fox,large flying fox,fox,mammal,bat,
+27,A,name,sea hare,California sea hare,hare,sea creature,sea slug (mollusk),
+28,A,name,glass snake,eastern glass lizard,snake,reptile,legless lizard,
+29,A,name,shipworm,naval shipworm,worm,worm,clam (bivalve mollusk),check lookup
+30,A,name,sea dragon,weedy seadragon,dragon,fish,fish (seahorse family),name word is mythical
+31,A,name,catbird,gray catbird,cat,bird,bird,
+32,A,name,elephant shrew,four-toed elephant shrew,shrew,mammal,sengi (Afrotheria; closer to elephants),
+33,A,name,tree shrew,common treeshrew,shrew,mammal,Scandentia (not a true shrew),
+34,A,name,musk ox,muskox,ox,mammal,bovid closer to goats than cattle,same family as cattle; partial mismatch
+35,A,name,civet cat,African civet,cat,mammal,viverrid (not a cat),
+36,A,name,polecat,European polecat,cat,mammal,mustelid (weasel family),
+37,A,name,lamprey eel,sea lamprey,eel,fish,jawless fish (not an eel),
+38,A,name,sea anemone,beadlet anemone,anemone (flower),sea creature,cnidarian,name word is a plant
+39,A,name,naked mole-rat,naked mole-rat,mole,mammal,rodent (not a mole),'rat' part is roughly right
+40,A,name,sea wasp,sea wasp,wasp,sea creature,box jellyfish (cnidarian),
+41,B,class,dolphin,bottlenose dolphin,,fish,mammal,
+42,B,class,whale,blue whale,,fish,mammal,group term
+43,B,class,porpoise,harbour porpoise,,fish,mammal,COL may spell 'harbor'
+44,B,class,orca,killer whale,,fish,mammal (dolphin family),
+45,B,relatedness,manatee,West Indian manatee,,mammal,closer to elephants,
+46,B,class,bat,little brown bat,,bird,mammal,group term
+47,B,class,spider,European garden spider,,bug,arachnid (not an insect),group term
+48,B,class,scorpion,emperor scorpion,,bug,arachnid,
+49,B,class,tick,blacklegged tick,,bug,arachnid,
+50,B,class,dust mite,European house dust mite,,bug,arachnid,check lookup
+51,B,class,centipede,house centipede,,bug,myriapod,
+52,B,class,millipede,giant African millipede,,bug,myriapod,
+53,B,relatedness,tapeworm,pork tapeworm,,worm,flatworm (unrelated to earthworms),
+54,B,relatedness,roundworm,large roundworm,,worm,nematode (unrelated to earthworms),check lookup
+55,B,relatedness,snail,garden snail,,bug,mollusk (related to octopus),folk category uncertain
+56,B,relatedness,slug,leopard slug,,bug,mollusk,folk category uncertain
+57,B,relatedness,octopus,common octopus,,sea creature,mollusk (related to snails and clams),
+58,B,relatedness,squid,Humboldt squid,,sea creature,mollusk,
+59,B,relatedness,clam,hard clam,,shellfish,mollusk (folk groups it with crabs),
+60,B,relatedness,oyster,eastern oyster,,shellfish,mollusk,
+61,B,relatedness,nautilus,chambered nautilus,,shellfish,cephalopod (related to octopus),
+62,B,class,coral,staghorn coral,,plant,animal (cnidarian),
+63,B,class,sponge,giant barrel sponge,,plant,animal (Porifera),
+64,B,relatedness,sea squirt,vase tunicate,,sea creature,chordate (our phylum),
+65,B,relatedness,sea urchin,purple sea urchin,,sea creature,echinoderm (deuterostome like us),
+66,B,class,axolotl,axolotl,,fish,amphibian,'Mexican walking fish'
+67,B,relatedness,lungfish,Australian lungfish,,fish,closer to tetrapods than most fish,
+68,B,relatedness,coelacanth,West Indian Ocean coelacanth,,fish,lobe-finned fish,
+69,B,relatedness,hagfish,Atlantic hagfish,,fish,jawless,
+70,B,class,caecilian,ringed caecilian,,worm,amphibian,
+71,B,class,salamander,fire salamander,,reptile,amphibian,group term
+72,B,class,pangolin,Chinese pangolin,,reptile,mammal (closest to carnivores),
+73,B,relatedness,platypus,platypus,,mammal,monotreme,
+74,B,relatedness,hyrax,rock hyrax,,mammal,closer to elephants,
+75,B,relatedness,aardvark,aardvark,,mammal,Afrotheria,
+76,B,relatedness,hippopotamus,common hippopotamus,,mammal,closest living relative of whales,
+77,B,relatedness,crocodile,Nile crocodile,,reptile,closer to birds than to lizards,group term
+78,B,relatedness,mole,European mole,,mammal,Eulipotyphla (not a rodent),
+79,B,relatedness,rabbit,European rabbit,,mammal,lagomorph (not a rodent),
+80,B,relatedness,termite,eastern subterranean termite,,bug,cockroach relative (not ants),
+81,C,control-name,catfish,channel catfish,fish,fish,fish,anchor for 'fish' names
+82,C,control-name,goldfish,goldfish,fish,fish,fish,
+83,C,control,salmon,Atlantic salmon,,fish,fish,
+84,C,control,shark,great white shark,,fish,cartilaginous fish,
+85,C,control,eel,European eel,,fish,true eel,anchor for electric eel / lamprey eel
+86,C,control,horse,horse,,mammal,mammal,anchor for seahorse
+87,C,control,lion,lion,,mammal,cat,anchor for sea lion
+88,C,control-name,black bear,American black bear,bear,mammal,bear,anchor for koala bear
+89,C,control,pig,pig,,mammal,pig,domestic form may be a subspecies in COL
+90,C,control,dog,domestic dog,,mammal,canid,domestic form may be a subspecies in COL
+91,C,control,cat,domestic cat,,mammal,cat,domestic form may be a subspecies in COL
+92,C,control,cow,cow,,mammal,bovid,resolved to Bos taurus in test run
+93,C,control,fox,red fox,,mammal,canid,anchor for flying fox
+94,C,control,hare,European hare,,mammal,lagomorph,anchor for sea hare
+95,C,control,shrew,common shrew,,mammal,shrew,anchor for elephant / tree shrew
+96,C,control,mouse,house mouse,,mammal,rodent,
+97,C,control,rat,brown rat,,mammal,rodent,
+98,C,control,squirrel,eastern gray squirrel,,mammal,rodent,
+99,C,control,lemur,ring-tailed lemur,,mammal,primate,anchor for flying lemur
+100,C,control,elephant,African bush elephant,,mammal,elephant,anchor for manatee / hyrax / sengi
+101,C,control,eagle,bald eagle,,bird,bird,
+102,C,control,robin,American robin,,bird,bird,ambiguous (American vs European robin)
+103,C,control,chicken,chicken,,bird,bird,may resolve to red junglefowl
+104,C,control,penguin,emperor penguin,,bird,bird,
+105,C,control,snake,common garter snake,,reptile,snake,
+106,C,control,lizard,green anole,,reptile,lizard,
+107,C,control,toad,common toad,,amphibian,toad,anchor for horned toad
+108,C,control,frog,American bullfrog,,amphibian,frog,
+109,C,control-name,housefly,housefly,fly,bug,true fly (Diptera),
+110,C,control-name,fruit fly,common fruit fly,fly,bug,true fly (Diptera),
+111,C,control-name,horse fly,black horse fly,fly,bug,true fly (Diptera),'horse' part is not literal
+112,C,control-name,stink bug,brown marmorated stink bug,bug,bug,true bug (Hemiptera),contrast with ladybug
+113,C,control,honey bee,western honey bee,,bug,bee,
+114,C,control,wasp,common wasp,,bug,wasp,anchor for velvet ant / sea wasp
+115,C,control,ant,black garden ant,,bug,ant,
+116,C,control,beetle,stag beetle,,bug,beetle,anchor for firefly / ladybug
+117,C,control-name,earthworm,common earthworm,worm,worm,annelid,
+118,C,control,leech,medicinal leech,,worm,annelid,
+119,C,control,crab,blue crab,,shellfish,crustacean,
+120,C,control,lobster,American lobster,,shellfish,crustacean,
