@@ -6,7 +6,7 @@ For each model, I will measure the Spearman correlation between pairwise embeddi
 ### Interim Report
 
 #### 1. Summary
-This project asks whether embeddings of animal names encode biological relatedness, everyday (folk) usage, or both, and where they diverge from the real taxonomic tree. For each model, I compute pairwise cosine distances between animal-name embeddings and compare them to two reference distances: taxonomic distance from the NCBI tree and folk distance from hand-labeled categories. Spearman correlations are tested with Mantel permutation tests (Mantel, 1967), and partial Mantel tests (Kriegeskorte et al., 2008) separate the contribution of taxonomy from folk usage. So far, one model is evaluated: word2vec (Google News, 300d). BERT and an LLM embedding model are still to come.
+This project asks whether embeddings of animal names encode biological relatedness, everyday (folk) usage, or both, and where they diverge from the real taxonomic tree. For each model, I compute pairwise cosine distances between animal-name embeddings and compare them to two reference distances: taxonomic distance from the NCBI tree and folk distance from hand-labeled categories. Spearman correlations are tested with Mantel permutation tests (Mantel, 1967), and partial Mantel tests (Kriegeskorte et al., 2008) separate the contribution of taxonomy from folk usage. So far, two models are evaluated: word2vec (Google News, 300d) and BERT (bert-base-uncased, with contexts from Wikipedia). An LLM embedding model is still to come.
 
 #### 2. Data
 **Animal list.** 120 curated terms (`embed_term`, the everyday name the models see), each resolved through a more specific `lookup_name` (e.g. "jellyfish" is looked up as "moon jellyfish"). Each term carries a `group` (A/B/C), a `mismatch_type` (control, control-name, name, relatedness, class), a `name_encoded` flag (does the name itself suggest a different category, e.g. "seahorse"), and a hand-approved `folk_category` (10 categories, e.g. mammal, bug, sea creature).
@@ -30,27 +30,34 @@ This project asks whether embeddings of animal names encode biological relatedne
 - **Folk distance:** 0 if two animals share a `folk_category`, 1 otherwise.
 - **Embedding distance:** cosine distance between word vectors.
 - **Tests:** Spearman correlation over all 5,886 animal pairs. Pairs share animals and are not independent, so significance comes from Mantel permutation tests (2,000 permutations of the animal labels; the smallest possible p is about 0.0005). Partial Mantel tests use partial Spearman correlation.
+- **BERT contexts:** for each of the same 109 animals, sentences come from the animal's English Wikipedia article (public MediaWiki API, no key). Whole sections about taxonomy, classification, evolution, species lists, etymology and references are removed, as are sentences that use formal rank vocabulary (genus, family, order, class, clade, taxon, and similar), any rank name or genus from the project's own taxonomy table, and parenthesised Latin binomials. Up to 40 sentences per animal are kept (median 40). When fewer than 8 sentences mention the exact name, the article's own title (e.g. "sengi" for elephant shrew) or a listed alias is accepted and swapped for the animal's `embed_term`; 11 animals needed this. Six animals use a hand-picked article title because the plain name is a disambiguation page (mole, bearcat, civet cat, robin, fruit fly, stink bug) and catbird uses the gray catbird article. Each sentence is encoded with bert-base-uncased; the last-layer vectors of the wordpieces that make up the animal's name are averaged within the sentence, then averaged across the animal's sentences to give one vector per animal. Cosine distance is then computed as for word2vec.
 - **Disagreements:** pairs are ranked by embedding distance and by tree distance. The largest rank gaps in each direction are listed and tagged with `mismatch_type` and `name_encoded`.
-- **Libraries:** requests, pandas, numpy, gensim, scipy, matplotlib; transformers/torch for the remaining models.
+- **Libraries:** requests, pandas, numpy, gensim, scipy, matplotlib; transformers/torch for BERT.
 - **Changes since proposal:** lineage distance now comes from the NCBI tree; matches are restricted to animals; Mantel and partial Mantel tests were added to strengthen the analysis beyond Spearman alone; the triplet test and bootstrap were dropped from scope.
 
-#### 4. Results so far (word2vec, 109 animals, 5,886 pairs)
+#### 4. Results so far (109 animals, 5,886 pairs)
 
-| Test | Spearman rho | Mantel p |
+Spearman rho between embedding distance and the reference distance; all Mantel p-values are at or near the minimum possible (about 0.0005 to 0.0015).
+
+| Test | word2vec | BERT |
 |---|---|---|
-| embedding ~ taxonomy | 0.22 | 0.0005 |
-| embedding ~ folk | 0.20 | 0.0005 |
-| embedding ~ taxonomy, controlling for folk | 0.14 | 0.0015 |
-| embedding ~ folk, controlling for taxonomy | 0.12 | 0.0005 |
+| embedding ~ taxonomy | 0.22 | 0.34 |
+| embedding ~ folk | 0.20 | 0.30 |
+| embedding ~ taxonomy, controlling for folk | 0.14 | 0.23 |
+| embedding ~ folk, controlling for taxonomy | 0.12 | 0.18 |
 
 Taxonomic and folk distance are themselves correlated (rho = 0.47), so part of each signal is shared.
 
-- Word2vec encodes both structures. Each remains significant after controlling for the other, but both effects are weak.
-- Taxonomy is slightly stronger than folk usage, but the difference is small and I do not claim word2vec favors one.
-- **Close in the embedding, far in the tree:** mostly generic, everyday animal words such as squirrel / housefly, robin / wasp, and prairie dog / beetle, mainly `control` animals, so the name alone does not explain them.
-- **Far in the embedding, close in the tree:** dominated by mole and bat paired with other mammals (mole / horse, bat / lion, orca / mole). Likely cause is polysemy: the dominant meaning of "mole" or "bat" in the corpus is not the animal. Not yet categorized further by habitat, behavior, size, or cultural role.
+- Both models encode both structures: each remains significant after controlling for the other. BERT with Wikipedia contexts tracks both more strongly than word2vec.
+- In both models taxonomy is slightly stronger than folk usage, but the difference is small, so I do not claim either model favors one.
+- **word2vec, close in the embedding and far in the tree:** mostly generic everyday animal words such as squirrel / housefly, robin / wasp and prairie dog / beetle, mainly `control` animals.
+- **word2vec, far in the embedding and close in the tree:** dominated by mole and bat paired with other mammals (mole / horse, bat / lion). Likely cause is polysemy: the dominant meaning of "mole" or "bat" in the corpus is not the animal.
+- **BERT, close in the embedding and far in the tree:** almost all pairs involve `name_encoded = yes` animals, such as flying fox, catbird, tree shrew, crayfish / seahorse and firefly. BERT groups animals whose names suggest a different category.
+- **BERT, far in the embedding and close in the tree:** relatives that everyday descriptions treat very differently, such as aardvark, hippopotamus, axolotl and whale paired with their closest relatives, often `relatedness` and `class` mismatch types.
+- Not yet categorized further by habitat, behavior, size, or cultural role.
+- **Sensitivity to the number of sentences:** using 20 instead of 40 sentences per animal reproduces BERT's correlations to within 0.002 (taxonomy 0.334 vs 0.336); 10 sentences costs about 0.015. The analysis uses 40.
 
 #### 5. Remaining work
-- Evaluate BERT (averaged token embeddings over context sentences) and an LLM embedding model with the same tests.
+- Evaluate an LLM embedding model with the same tests.
 - Categorize the largest disagreements by likely cause, using `name_encoded` and `mismatch_type`.
-- Note the limits: 109 animals, one embedding per name (no context), and a polysemy effect for words like mole and bat.
+- Note the limits: 109 animals; word2vec has one context-free vector per name and a polysemy effect for words like mole and bat; the Wikipedia filter removes formal taxonomy but not everyday category words (about 7% of kept sentences still mention words like mammal, insect or fish, which are also folk labels); a few animals have only 10 to 17 context sentences (toad, polecat, sea squirt).
