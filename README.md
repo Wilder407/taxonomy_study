@@ -1,74 +1,58 @@
-### Proposal
+# Do animal-name embeddings encode biology, everyday usage, or both?
 
-This project investigates whether embeddings of animal names encode biological relatedness, everyday (folk) usage, or both, and where they systematically diverge from the real taxonomic tree. I will embed a set of roughly 300 to 500 animals, spanning mammals, birds, reptiles, amphibians, fish, and invertebrates, using three model families: static embeddings (GloVe or word2vec), a BERT-style encoder, and an LLM embedding model. Taxonomic distance between animals will come from a standard taxonomy (NCBI Taxonomy or Catalogue of Life), and folk groupings (such as “sea creature,” “pet,” “farm animal,” and “bug”) will come from hand-labeled categories, with attention to deliberately ambiguous cases like whales, bats, penguins, and jellyfish.
-For each model, I will measure the Spearman correlation between pairwise embedding distance and taxonomic distance, and run a triplet test (is A closer to B than to C, when the tree gives a clear answer?). Because pairwise comparisons share animals and are not independent, I will assess the correlations with Mantel permutation tests and estimate triplet accuracy with a bootstrap over animals. Folk distance will be defined by shared category membership, and partial Mantel tests will separate the contributions of taxonomic and folk structure. A subset of conflict triplets, where the tree and folk categories disagree, will directly test which structure each model favors. Finally, I will analyze the largest disagreements, pairs that are close in embedding space but far in the tree and the reverse, and categorize them by likely cause (habitat, behavior, size, or cultural role).
+## Overview
 
-### Interim Report
+This project tests whether embeddings of animal names reflect biological relatedness, everyday (folk) usage, or both, and where they diverge from the NCBI taxonomic tree.
 
-#### 1. Summary
-This project asks whether embeddings of animal names encode biological relatedness, everyday (folk) usage, or both, and where they diverge from the real taxonomic tree. For each model, I compute pairwise cosine distances between animal-name embeddings and compare them to two reference distances: taxonomic distance from the NCBI tree and folk distance from hand-labeled categories. Spearman correlations are tested with Mantel permutation tests (Mantel, 1967), and partial Mantel tests (Kriegeskorte et al., 2008) separate the contribution of taxonomy from folk usage. So far, two models are evaluated: word2vec (Google News, 300d) and BERT (bert-base-uncased, with contexts from Wikipedia). An LLM embedding model is still to come.
+It builds a set of 120 animal names, of which 109 have a usable word2vec vector. Each animal is linked to its scientific name and NCBI lineage (names and ranks from Catalogue of Life via GBIF, lineages from NCBI Taxonomy) and to a hand-approved folk category (mammal, bug, sea creature, and so on). The set includes deliberately ambiguous cases, such as bat, whale, penguin and jellyfish, grouped by design into name mismatches (A), class or relatedness mismatches (B) and controls (C).
 
-#### 2. Data
-**Animal list.** 120 curated terms (`embed_term`, the everyday name the models see), each resolved through a more specific `lookup_name` (e.g. "jellyfish" is looked up as "moon jellyfish"). Each term carries a `group` and a `mismatch_type` that follow the study design: group A (30 of the 109 terms used) are `name` mismatches, where the name suggests a different category; group B (40) are `class` (17) and `relatedness` (23) mismatches, where everyday category and biology disagree; group C (39) are controls (`control` 32, `control-name` 7). Each term also has a `name_encoded` flag (does the name itself suggest a different category, e.g. "seahorse") and a hand-approved `folk_category` (10 categories, e.g. mammal, bug, sea creature).
+Two embedding models are compared on the 109 animals: word2vec (Google News, 300d) and BERT (bert-base-uncased, using sentences from each animal's Wikipedia article with taxonomic content removed). For each model, pairwise embedding distance is compared to taxonomic distance and to folk distance with Spearman correlations, Mantel and partial Mantel permutation tests, and a bootstrap over animals. The largest disagreements between embedding and tree, in both directions, are labeled and tested for which kinds of animals appear more often than chance.
 
-**Taxonomy sources.**
-- Names and ranks (phylum, class, order, family): Catalogue of Life release COL26.10 XR (2026-10-16), DOI 10.48580/dgzlf, via the GBIF Taxon API v2 (checklist key 7ddf754f-d193-4cc9-b351-99906754a03b). COL is used because NCBI states it is not an authority on nomenclature or classification, and mixing rank labels across sources would make them inconsistent.
-- Lineage: NCBI Taxonomy (Datasets API v2), using the `parents` list, looked up by the COL scientific name. NCBI's tree has unranked clades between the standard ranks, which gives finer resolution for distances.
+Full tables, tests and examples are in [results.md](results.md); the code and charts are in [fetch_taxa.ipynb](fetch_taxa.ipynb).
 
-**Pre-processing.**
-- Common name to species goes through COL, not NCBI, because NCBI only matches its single curated common name ("bottlenose dolphin" failed).
-- Search is vernacular-only (`searchContent=VERNACULAR`); without it the top hit for "bottlenose dolphin" was a snail named *Succinea dolphin*.
-- Selection rule: accepted Animalia species with an exact English vernacular match. One match is confident; zero or several set `needs_review`.
-- All flagged rows were reviewed by hand. The 9 that COL resolved to the wrong species (e.g. chicken matched a frog, bat matched an Australian bat) were corrected with a scientific-name override and re-queried, so every row has an NCBI ID and lineage (0 missing).
-- Missing COL ranks are left blank, not filled from neighboring ranks.
-- Folk labels (`folk_category`, `name_encoded`) were pre-filled with rule-based heuristics, then every row was approved by hand. The approved labels are the ground truth.
+### Key findings
+- **Both structures are encoded.** Each model's distances correlate with taxonomic distance and with folk-category distance, and each correlation stays above zero after controlling for the other. The effects are real but weak (partial correlations 0.12 to 0.23).
+- **Neither structure is measurably stronger.** The difference between taxonomy and folk is small and its bootstrap interval includes zero for both models.
+- **BERT scores higher than word2vec** on the raw correlations (taxonomy 0.34 vs 0.22, folk 0.30 vs 0.20). After controlling for the other structure, the gap is not distinguishable from zero.
+- **Disagreements follow the study design.** BERT puts animals with misleading names close together (flying fox, catbird, seahorse) and separates true relatives that everyday descriptions treat differently (aardvark, hippopotamus, axolotl). word2vec's mismatches are generic everyday words and words whose main meaning is not the animal (mole, bat). Only two of 24 enrichment tests survive a strict multiple-test correction, so most of this is suggestive.
 
-**Word2vec coverage.** 109 of the 120 terms have a usable vector: 89 single tokens and 20 phrase tokens (e.g. `flying_foxes`). The other 11 are excluded: 8 have no single token (electric eel, slow worm, pill bug, velvet ant, flying lemur, sea hare, glass snake, sea wasp), mudpuppy and sea dragon only exist as non-animal proper nouns, and black bear has no animal token. I did not average word vectors for multiword terms, because averaging would build the compound's meaning out of unrelated words.
+### What the code does
+- **Animals and labels:** 120 curated terms, 109 usable in word2vec. Names and ranks from Catalogue of Life (via GBIF), lineages from NCBI Taxonomy. Folk categories were pre-filled by rules and approved by hand. Groups A, B and C follow the design: name mismatches, class or relatedness mismatches, and controls.
+- **Distances:** taxonomic distance is tree path length in the NCBI tree; folk distance is 0 for the same hand-labeled category and 1 otherwise; embedding distance is cosine.
+- **BERT contexts:** up to 40 sentences per animal from its Wikipedia article, with taxonomy sections, rank vocabulary and Latin names removed.
+- **Tests:** Spearman correlation, Mantel and partial Mantel permutation tests, and a bootstrap over animals for confidence intervals and model comparisons.
+- **Disagreements:** the 40 largest rank gaps in each direction for each model, labeled by group, mismatch type and the last common ancestor in the tree, with a permutation test for which kinds of animals appear more than chance.
 
-#### 3. Approach
-- **Taxonomic distance:** tree path length between two animals' NCBI lineages (steps from each animal up to their last common ancestor, summed). Range over the 109 animals: 4 to 62, median 30.
-- **Folk distance:** 0 if two animals share a `folk_category`, 1 otherwise.
-- **Embedding distance:** cosine distance between word vectors.
-- **Tests:** Spearman correlation over all 5,886 animal pairs. Pairs share animals and are not independent, so significance comes from Mantel permutation tests (2,000 permutations of the animal labels; the smallest possible p is about 0.0005). Partial Mantel tests use partial Spearman correlation. A bootstrap over animals (1,000 resamples, 95% percentile intervals) then gives confidence intervals for each correlation and partial correlation, for the difference between taxonomy and folk within a model, and for the difference between the two models (both models use the same resamples). The Mantel tests ask whether a correlation exists; the bootstrap intervals are what I use to compare structures and models.
-- **BERT contexts:** for each of the same 109 animals, sentences come from the animal's English Wikipedia article (public MediaWiki API, no key). Whole sections about taxonomy, classification, evolution, species lists, etymology and references are removed, as are sentences that use formal rank vocabulary (genus, family, order, class, clade, taxon, and similar), any rank name or genus from the project's own taxonomy table, and parenthesised Latin binomials. Up to 40 sentences per animal are kept (median 40). When fewer than 8 sentences mention the exact name, the article's own title (e.g. "sengi" for elephant shrew) or a listed alias is accepted and swapped for the animal's `embed_term`; 11 animals needed this. Six animals use a hand-picked article title because the plain name is a disambiguation page (mole, bearcat, civet cat, robin, fruit fly, stink bug) and catbird uses the gray catbird article. Each sentence is encoded with bert-base-uncased; the last-layer vectors of the wordpieces that make up the animal's name are averaged within the sentence, then averaged across the animal's sentences to give one vector per animal. Cosine distance is then computed as for word2vec.
-- **Disagreements:** each pair gets a rank gap (embedding-distance rank minus tree-distance rank). For each model, the 40 pairs with the largest gap in each direction (close in the embedding and far in the tree, and the reverse) are exported to `data/disagreements_for_review.csv`, labeled with each animal's group (A/B/C), mismatch type, folk category and `name_encoded`, and the pair's last common ancestor in the NCBI tree (name and level, from NCBI's own rank labels). That table is reviewed by hand to record a likely cause. Two summaries quantify the pattern: (1) the share of top pairs at each level of the tree, compared with the share of all pairs; (2) a permutation test of whether top pairs include an animal of a given type (group, mismatch type, `name_encoded`) more often than chance, shuffling the tag across animals and keeping the pairs and their ranking fixed. The bootstrap is not applied to the disagreements, and the 24 enrichment tests are not corrected for multiple comparisons.
-- **Libraries:** requests, pandas, numpy, gensim, scipy, matplotlib; transformers/torch for BERT.
-- **Changes since proposal:** lineage distance now comes from the NCBI tree; matches are restricted to animals; Mantel and partial Mantel tests were added to strengthen the analysis beyond Spearman alone; the bootstrap is kept but now resamples animals to give confidence intervals for the correlations, partial correlations and model differences, instead of estimating triplet accuracy; the triplet test and the conflict triplets were dropped from scope, so the partial Mantel tests carry the question of which structure a model favors.
+### Limits
+109 animals; word2vec has one context-free vector per name; the Wikipedia filter removes formal taxonomy but not everyday category words; folk distance is binary while taxonomic distance is graded, so their correlations are not strictly comparable in size; the disagreement results depend on the cutoff of 40 pairs per direction.
 
-#### 4. Results so far (109 animals, 5,886 pairs)
+### Not done yet
+- The 160 labeled disagreement pairs in `data/disagreements_for_review.csv` are exported for hand review; the `likely_cause` and `notes` columns are blank until reviewed.
+- Only word2vec and BERT are implemented. An LLM embedding model is not.
 
-**Answer to the research question.** Both models encode both structures, and neither measurably favors one.
-- **Biological relatedness, everyday usage, or both?** Both. word2vec and BERT distances each correlate with taxonomic distance and with folk-category distance, and each correlation remains above zero after controlling for the other (bootstrap intervals exclude zero). The effects are real but weak: partial correlations range from 0.12 to 0.23.
-- **Which one is stronger?** This sample cannot say. The taxonomy-minus-folk difference is small and its interval includes zero for both models. BERT scores higher than word2vec on the raw correlations, but after controlling for the other structure that gap is not distinguishable from zero.
-- **Where do they diverge from the tree?** In recognizable patterns, supported by permutation tests on the top disagreements (below). word2vec's pairs that are close in the embedding but far in the tree are mostly generic control words (squirrel / housefly) and rarely group B. BERT's are mostly name-driven pairs involving group A (flying fox, catbird, seahorse), and BERT rarely lists group A among pairs that are far in the embedding but close in the tree; those instead involve group B relatives that everyday descriptions treat differently (aardvark, hippopotamus, axolotl). These are patterns in the top 40 pairs, not corrected for multiple tests.
+### Repository
+- `fetch_taxa.ipynb`: the full pipeline, from name lookup to all results.
+- `results.md`: results and methods in detail.
+- `data/`: input animal list, label and taxonomy tables, cached Wikipedia text (`wiki_pages.json`), NCBI ranks (`ncbi_ranks.json`), BERT vectors (`bert_vectors.npz`), and the disagreement review sheet.
+- `requirements.txt`: Python packages.
 
-Spearman rho between embedding distance and the reference distance; all Mantel p-values are below 0.002 (all but one are p < 0.001).
+To run: `pip install -r requirements.txt`, then run `fetch_taxa.ipynb` from the project folder. The cache files in `data/` let a re-run skip the Wikipedia and NCBI requests and BERT; delete a file to recompute it. The first run downloads the word2vec vectors (about 1.6 GB) and bert-base-uncased (about 440 MB).
 
-| Test | word2vec | BERT |
-|---|---|---|
-| embedding ~ taxonomy | 0.22 | 0.34 |
-| embedding ~ folk | 0.20 | 0.30 |
-| embedding ~ taxonomy, controlling for folk | 0.14 | 0.23 |
-| embedding ~ folk, controlling for taxonomy | 0.12 | 0.18 |
+### AI attribution
 
-Taxonomic and folk distance are themselves correlated (rho = 0.47), so part of each signal is shared.
+Claude (Anthropic), used through Claude Code and Claude on the web, supported the code writing and documentation. The research design and the decisions about it are the author's.
 
-- Both models encode both structures: each remains significant after controlling for the other. BERT with Wikipedia contexts tracks both more strongly than word2vec.
-- In both models taxonomy is slightly stronger than folk usage, but the difference is small, so I do not claim either model favors one.
-- **Bootstrap over animals** (1,000 resamples, 95% percentile intervals; pairs of two copies of the same animal are dropped, and both models use the same resamples so model differences are paired):
-  - The partial correlations are all above zero: word2vec taxonomy given folk 0.14 [0.04, 0.23] and folk given taxonomy 0.12 [0.02, 0.20]; BERT 0.23 [0.14, 0.32] and 0.18 [0.10, 0.25].
-  - The taxonomy-minus-folk difference is small and its interval includes zero for both models (word2vec 0.03 [-0.15, 0.19], BERT 0.05 [-0.08, 0.19]). Neither model measurably favors taxonomy over folk usage in this sample.
-  - BERT is higher than word2vec on the raw correlations (taxonomy +0.12 [0.02, 0.23], folk +0.10 [0.00, 0.21]). After controlling for the other structure the gap shrinks and its interval includes zero (+0.09 [-0.01, 0.19] and +0.06 [-0.04, 0.16]), so the BERT advantage is suggestive rather than established.
-- **word2vec, close in the embedding and far in the tree:** mostly generic everyday animal words such as squirrel / housefly, robin / wasp and prairie dog / beetle, mainly `control` animals.
-- **word2vec, far in the embedding and close in the tree:** dominated by mole and bat paired with other mammals (mole / horse, bat / lion). Likely cause is polysemy: the dominant meaning of "mole" or "bat" in the corpus is not the animal.
-- **BERT, close in the embedding and far in the tree:** 80% of the top 40 pairs include a group A animal (such as flying fox, catbird, tree shrew, crayfish / seahorse and firefly), against 47% expected by chance (p = 0.02); group B appears less than expected (18% vs 60%, p = 0.003). BERT groups animals whose names suggest a different category.
-- **BERT, far in the embedding and close in the tree:** relatives that everyday descriptions treat very differently, such as aardvark, hippopotamus, axolotl and whale paired with their closest relatives, often `relatedness` and `class` mismatch types. 95% of the top 40 include a group B animal (60% expected, p = 0.03) and 80% include a `relatedness` animal (38% expected, p = 0.02), while group A almost never appears (2% vs 47%, p = 0.006; `name_encoded = yes` 2% vs 50%, p = 0.0008).
-- **word2vec, tests on the top 40:** among pairs close in the embedding and far in the tree, group B is rare (8% vs 60% expected, p = 0.0002) and group C controls are common (92% vs 59%, p = 0.01). Among pairs far in the embedding and close in the tree, group B is common (92% vs 61%) but this is not distinguishable from chance (p = 0.12).
-- **Only two enrichment results survive a strict correction for 24 tests** (p < 0.002): word2vec's scarcity of group B among close-in-embedding, far-in-tree pairs, and BERT's scarcity of `name_encoded = yes` animals among far-in-embedding, close-in-tree pairs. The rest are suggestive.
-- **Where in the tree:** pairs that are close in the embedding but far in the tree meet near the root, almost all at Bilateria (animals with and without a backbone, or protostomes), which is expected for pairs that are far apart in the tree. Pairs that are far in the embedding but close in the tree sit within mammals: word2vec's mostly meet at Laurasiatheria (26 of 40) and BERT's at Eutheria (18 of 40), with some at the level of orders and suborders. NCBI labels 87% of all pairs' last common ancestors as unranked clades, so level names such as order or family say little; the ancestor's name is more informative.
-- **Sensitivity to the number of sentences:** using 20 instead of 40 sentences per animal reproduces BERT's correlations to within 0.002 (taxonomy 0.334 vs 0.336); 10 sentences costs about 0.015. The analysis uses 40.
+**AI-supported (code writing, debugging, drafting):**
+- Notebook code for the name-lookup pipeline (GBIF and NCBI queries, selection rule, overrides), the word2vec coverage check, the taxonomy distance matrix and its plots.
+- The evaluation code: folk distance, Mantel and partial Mantel tests, the bootstrap over animals, and the disagreement analysis (labeling, tree-level summary, permutation tests).
+- The BERT pipeline: Wikipedia retrieval, removal of taxonomic content, sentence selection, wordpiece averaging, and result caching.
+- Debugging, `requirements.txt`, the `data/` folder reorganization, and first drafts of `README.md` and `results.md`.
+- Rule-based pre-filling of the folk category labels; every row was then reviewed and approved by hand.
 
-#### 5. Remaining work
-- Evaluate an LLM embedding model with the same tests.
-- Review the 160 labeled disagreement pairs in `data/disagreements_for_review.csv` by hand and record a likely cause (for example polysemy, name, habitat, behavior, size, or cultural role) in its `likely_cause` and `notes` columns.
-- Note the limits: 109 animals; word2vec has one context-free vector per name and a polysemy effect for words like mole and bat; the Wikipedia filter removes formal taxonomy but not everyday category words (about 7% of kept sentences still mention words like mammal, insect or fish, which are also folk labels); a few animals have only 10 to 17 context sentences (toad, polecat, sea squirt); folk distance is binary with many ties while taxonomic distance is graded, so correlations with the two are not strictly comparable in size; the disagreement results depend on the cutoff of 40 pairs per direction.
+**Decisions made by the author:**
+- The research question and the choice to compare taxonomic relatedness against folk usage.
+- The animal list and its design: the A/B/C groups of name mismatches, class or relatedness mismatches and controls, and the ambiguous cases.
+- The reference sources (Catalogue of Life, NCBI Taxonomy), tree path length as the taxonomic distance, and binary shared-category folk distance.
+- The hand-approved folk categories and the corrections to species that were matched wrongly.
+- The scope: which models were run, dropping the triplet test, keeping 40 sentences per animal, and using the 109 animals with a word2vec vector.
+- Which results to report and how to interpret them, including the hand review of disagreements.
