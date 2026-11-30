@@ -1,2 +1,10 @@
-tabulate
-requests
+# Versions this project was run with (Python 3.11); newer versions will likely work.
+pandas>=3.1
+numpy>=2.4
+scipy>=1.17
+matplotlib>=3.11
+gensim>=4.4
+requests>=2.34
+tabulate>=0.10
+transformers>=5.24
+torch>=2.15

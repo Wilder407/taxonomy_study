@@ -50,6 +50,10 @@ Taxonomic and folk distance are themselves correlated (rho = 0.47), so part of e
 
 - Both models encode both structures: each remains significant after controlling for the other. BERT with Wikipedia contexts tracks both more strongly than word2vec.
 - In both models taxonomy is slightly stronger than folk usage, but the difference is small, so I do not claim either model favors one.
+- **Bootstrap over animals** (1,000 resamples, 95% percentile intervals; pairs of two copies of the same animal are dropped, and both models use the same resamples so model differences are paired):
+  - The partial correlations are all above zero: word2vec taxonomy given folk 0.14 [0.04, 0.23] and folk given taxonomy 0.12 [0.02, 0.20]; BERT 0.23 [0.14, 0.32] and 0.18 [0.10, 0.25].
+  - The taxonomy-minus-folk difference is small and its interval includes zero for both models (word2vec 0.03 [-0.15, 0.19], BERT 0.05 [-0.08, 0.19]). Neither model measurably favors taxonomy over folk usage in this sample.
+  - BERT is higher than word2vec on the raw correlations (taxonomy +0.12 [0.02, 0.23], folk +0.10 [0.00, 0.21]). After controlling for the other structure the gap shrinks and its interval includes zero (+0.09 [-0.01, 0.19] and +0.06 [-0.04, 0.16]), so the BERT advantage is suggestive rather than established.
 - **word2vec, close in the embedding and far in the tree:** mostly generic everyday animal words such as squirrel / housefly, robin / wasp and prairie dog / beetle, mainly `control` animals.
 - **word2vec, far in the embedding and close in the tree:** dominated by mole and bat paired with other mammals (mole / horse, bat / lion). Likely cause is polysemy: the dominant meaning of "mole" or "bat" in the corpus is not the animal.
 - **BERT, close in the embedding and far in the tree:** almost all pairs involve `name_encoded = yes` animals, such as flying fox, catbird, tree shrew, crayfish / seahorse and firefly. BERT groups animals whose names suggest a different category.
