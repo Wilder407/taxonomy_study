@@ -34,6 +34,7 @@ Full tables, tests and examples are in [results.md](results.md); the code and ch
 - `fetch_taxa.ipynb`: the full pipeline, from name lookup to all results.
 - `results.md`: results and methods in detail.
 - `data/`: input animal list, label and taxonomy tables, cached Wikipedia text (`wiki_pages.json`), NCBI ranks (`ncbi_ranks.json`), BERT vectors (`bert_vectors.npz`), and the disagreement review sheet.
+- `figures/`: the key plots (taxonomy heatmap, embedding-vs-taxonomy scatter plots, bootstrap intervals, tree level of disagreements), saved by the notebook.
 - `requirements.txt`: Python packages.
 
 To run: `pip install -r requirements.txt`, then run `fetch_taxa.ipynb` from the project folder. The cache files in `data/` let a re-run skip the Wikipedia and NCBI requests and BERT; delete a file to recompute it. The first run downloads the word2vec vectors (about 1.6 GB) and bert-base-uncased (about 440 MB).

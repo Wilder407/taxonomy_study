@@ -1,6 +1,6 @@
 # Results
 
-109 animals (120 curated terms; the 11 with no usable word2vec token are excluded from every analysis so both models see the same animals), 5,886 animal pairs. A high-level summary is in [README.md](README.md). The charts (taxonomy heatmap, scatter plots, bootstrap plot, tree-level plot) are in `fetch_taxa.ipynb`.
+109 animals (120 curated terms; the 11 with no usable word2vec token are excluded from every analysis so both models see the same animals), 5,886 animal pairs. A high-level summary is in [README.md](README.md). The charts are in `figures/` and are produced by `fetch_taxa.ipynb`.
 
 ## 1. Data and pre-processing
 
@@ -34,6 +34,10 @@
 - **Embedding distance:** cosine distance between animal vectors.
 - **Mantel tests:** Spearman correlation over all 5,886 pairs. Pairs share animals and are not independent, so significance comes from permutation tests that shuffle the animal labels of the embedding matrix (2,000 permutations; the smallest possible p is about 0.0005). Partial Mantel tests use partial Spearman correlation.
 - **Bootstrap over animals:** 1,000 resamples of the 109 animals with 95% percentile intervals. Pairs made of two copies of the same animal are dropped, and both models use the same resamples so differences between models are paired.
+- **Taxonomy distances** for the 109 animals, ordered by phylum, class and order (dark is close):
+
+![Taxonomic distance heatmap](figures/taxonomy_distance_heatmap.png)
+
 - **Disagreements:** each pair gets a rank gap (embedding-distance rank minus tree-distance rank). For each model, the 40 pairs with the largest gap in each direction are exported to `data/disagreements_for_review.csv`, labeled with each animal's group, mismatch type, folk category and `name_encoded`, and the pair's last common ancestor in the NCBI tree.
 
 ## 3. Correlations with taxonomy and folk usage
@@ -47,6 +51,13 @@ Taxonomic and folk distance are themselves correlated (rho = 0.47), so part of e
 | embedding ~ taxonomy, controlling for folk | 0.14 [0.04, 0.23] | 0.23 [0.14, 0.32] | +0.09 [-0.01, 0.19] |
 | embedding ~ folk, controlling for taxonomy | 0.12 [0.02, 0.20] | 0.18 [0.10, 0.25] | +0.06 [-0.04, 0.16] |
 | taxonomy minus folk (partial) | 0.03 [-0.15, 0.19] | 0.05 [-0.08, 0.19] | not computed |
+
+![Partial correlations with bootstrap intervals](figures/bootstrap_partial_correlations.png)
+
+Each pair of animals, word2vec and BERT distance against tree distance, with the mean at each tree distance:
+
+![word2vec vs taxonomy](figures/scatter_word2vec.png)
+![BERT vs taxonomy](figures/scatter_bert.png)
 
 **Reading the table.**
 - **Both structures are encoded.** Every partial correlation is above zero and its interval excludes zero. The effects are weak.
@@ -88,6 +99,8 @@ word2vec's second column is likely polysemy: the dominant meaning of "mole" or "
 | superorder | 3% | 65% | 20% |
 | order and suborder | 1% | 2% | 13% |
 | class and superclass | 2% | 2% | 7% |
+
+![Level of last common ancestor](figures/disagreements_tree_level.png)
 
 - Pairs that are close in the embedding but far in the tree meet near the root: almost all at Bilateria (for example a vertebrate paired with an insect or mollusc), with a few protostome pairs. That is expected for pairs that are far apart in the tree.
 - Pairs that are far in the embedding but close in the tree sit within mammals: word2vec's mostly meet at Laurasiatheria (26 of 40), BERT's at Eutheria (18 of 40), with some at orders and suborders.
