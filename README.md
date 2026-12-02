@@ -2,6 +2,10 @@
 
 ## Overview
 
+*Does a model think a starfish is a fish?*
+
+[Video Presentation](https://vimeo.com/1251451110?share=copy&fl=sv&fe=ci)
+
 This project tests whether embeddings of animal names reflect biological relatedness, everyday (folk) usage, or both, and where they diverge from the NCBI taxonomic tree.
 
 It builds a set of 120 animal names, of which 109 have a usable word2vec vector. Each animal is linked to its scientific name and NCBI lineage (names and ranks from Catalogue of Life via GBIF, lineages from NCBI Taxonomy) and to a hand-approved folk category (mammal, bug, sea creature, and so on). The set includes deliberately ambiguous cases, such as bat, whale, penguin and jellyfish, grouped by design into name mismatches (A), class or relatedness mismatches (B) and controls (C).
